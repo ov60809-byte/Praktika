@@ -1,15 +1,10 @@
 import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
-import { useApp } from '../../../store/AppContext';
+import { useTheme } from '../../../store/useUserStore';
 
 export default function AppCard({ children, onPress, style }) {
-  const { theme } = useApp();
-
-  const cardStyle = [
-    styles.card,
-    { backgroundColor: theme.card },
-    style,
-  ];
+  const { theme } = useTheme();
+  const cardStyle = [styles.card, { backgroundColor: theme.card }, style];
 
   if (onPress) {
     return (

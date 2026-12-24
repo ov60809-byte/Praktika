@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useUserStore, useTheme } from '../store/useUserStore';
 import {
   View,
   Text,
@@ -11,7 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../store/AppContext';
 
 export default function RegisterScreen({ navigation }) {
-  const { theme, loginUser } = useApp();
+  const { theme } = useTheme();
+const registerUser = useUserStore((state) => state.registerUser);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -19,18 +21,22 @@ export default function RegisterScreen({ navigation }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
-  const handleRegister = () => {
-    if (!name.trim() || !email.trim() || !password.trim()) {
-      setError('Заполните все поля');
-      return;
-    }
-    if (!email.includes('@')) {
-      setError('Введите корректный Email');
-      return;
-    }
-    setError('');
-    loginUser(email.trim(), name.trim());
-  };
+const handleRegister = async () => {
+  if (!name.trim() || !email.trim() || !password.trim()) {
+    setError('Заполните все поля');
+    return;
+  }
+  if (!email.includes('@')) {
+    setError('Введите корректный Email');
+    return;
+  }
+  setError('');
+  try {
+    await registerUser(email.trim(), password, name.trim());
+  } catch (e) {
+    setError(e.message || 'Ошибка регистрации');
+  }
+};
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, ActivityIndicator, StyleSheet, View } from 'react-native';
-import { useApp } from '../../../store/AppContext';
+import { useTheme } from '../../../store/useUserStore';
 
 export default function AppButton({
   title,
@@ -12,39 +12,19 @@ export default function AppButton({
   leftIcon,
   style,
 }) {
-  const { theme } = useApp();
+  const { theme } = useTheme();
 
   const getVariantStyles = () => {
     switch (variant) {
       case 'secondary':
-        return {
-          bg: theme.primaryLight,
-          text: theme.primary,
-          borderWidth: 0,
-          borderColor: 'transparent',
-        };
+        return { bg: theme.primaryLight, text: theme.primary, borderWidth: 0, borderColor: 'transparent' };
       case 'outline':
-        return {
-          bg: 'transparent',
-          text: theme.textSecondary,
-          borderWidth: 1,
-          borderColor: theme.border,
-        };
+        return { bg: 'transparent', text: theme.textSecondary, borderWidth: 1, borderColor: theme.border };
       case 'danger':
-        return {
-          bg: theme.dangerBg,
-          text: theme.dangerText,
-          borderWidth: 0,
-          borderColor: 'transparent',
-        };
+        return { bg: theme.dangerBg, text: theme.dangerText, borderWidth: 0, borderColor: 'transparent' };
       case 'primary':
       default:
-        return {
-          bg: theme.primary,
-          text: '#FFFFFF',
-          borderWidth: 0,
-          borderColor: 'transparent',
-        };
+        return { bg: theme.primary, text: '#FFFFFF', borderWidth: 0, borderColor: 'transparent' };
     }
   };
 
@@ -97,21 +77,9 @@ export default function AppButton({
 }
 
 const styles = StyleSheet.create({
-  button: {
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  content: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  iconWrap: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  text: {
-    fontWeight: '700',
-  },
+  button: { borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  iconWrap: { justifyContent: 'center', alignItems: 'center' },
+  text: { fontWeight: '700' },
 });
+

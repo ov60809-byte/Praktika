@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo} from 'react';
+import { useUserStore, useTheme } from '../store/useUserStore';
+import { useNotesStore } from '../store/useNotesStore';
 import {
   View,
   Text,
@@ -16,25 +18,42 @@ import { useApp } from '../store/AppContext';
 import { EMOTIONS } from '../constants/theme';
 
 export default function HomeScreen({ route, navigation }) {
-  const { theme, user, addNote, updateNote } = useApp();
+  const { theme } = useTheme();
+  const user = useUserStore((state) => state.user);
+   const {
+    notes,
+    addNote,
+    updateNote,
+    dailyAdvice,
+    isLoadingAdvice,
+    adviceError,
+    fetchDailyAdvice,
+  } = useNotesStore();
 
-  const editingNote = route?.params?.editNote || null;
+  const editNoteId = route?.params?.editNoteId || null;
+  const editingNote = useMemo(
+    () => (editNoteId ? notes.find((n) => n.id === editNoteId) : null),
+    [editNoteId, notes]
+  );
 
   const [selectedEmotion, setSelectedEmotion] = useState('joy');
-  const [dateText, setDateText] = useState('17.12.2026');
+  const [dateText, setDateText] = useState('23.12.2026');
   const [noteText, setNoteText] = useState('');
   const [photoUri, setPhotoUri] = useState(null);
 
-  // Подставляем данные заметки при входе в режим редактирования
   useEffect(() => {
     if (editingNote) {
       setSelectedEmotion(editingNote.emotionId || 'joy');
-      setDateText(editingNote.date || '17.12.2026');
+      setDateText(editingNote.date || '23.12.2026');
       setNoteText(editingNote.text || '');
       setPhotoUri(editingNote.photo || null);
     }
-  }, [editingNote?.id]);
-
+  }, [editingNote]);
+useEffect(() => {
+  if (!dailyAdvice) {
+    fetchDailyAdvice();
+  }
+}, []);
   const handlePickImage = async () => {
     const permissionResult =
       await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -59,9 +78,9 @@ export default function HomeScreen({ route, navigation }) {
     setDateText('17.12.2026');
     setNoteText('');
     setPhotoUri(null);
-    if (route?.params?.editNote) {
-      navigation.setParams({ editNote: undefined });
-    }
+   if (route?.params?.editNoteId) {
+  navigation.setParams({ editNoteId: undefined });
+}
   };
 
   const handleSave = async () => {
@@ -131,8 +150,72 @@ export default function HomeScreen({ route, navigation }) {
               placeholderTextColor={theme.textMuted}
             />
           </View>
-        </View>
+             {/* Карточка внешнего API (Advice Slip) */}
+     <View style={[styles.adviceCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+       <View style={styles.adviceHeader}>
+         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+           <Ionicons name="sparkles" size={18} color={theme.primary} />
+           <Text style={[styles.adviceTitle, { color: theme.text }]}>
+             Совет дня {dailyAdvice ? '(API #' + dailyAdvice.id + ')' : ''}
+           </Text>
+         </View>
+         <TouchableOpacity onPress={fetchDailyAdvice} disabled={isLoadingAdvice}>
+           <Ionicons
+             name="refresh"
+             size={18}
+             color={isLoadingAdvice ? theme.textMuted : theme.primary}
+           />
+         </TouchableOpacity>
+       </View>
 
+       {isLoadingAdvice ? (
+         <Text style={[styles.adviceText, { color: theme.textSecondary }]}>
+           Загрузка совета с сервера...
+         </Text>
+       ) : adviceError ? (
+         <Text style={[styles.adviceText, { color: theme.dangerText }]}>
+           {adviceError}
+         </Text>
+       ) : (
+         <>
+           <Text style={[styles.adviceText, { color: theme.textSecondary }]}>
+             {dailyAdvice ? '«' + dailyAdvice.text + '»' : ''}
+           </Text>
+
+           <View style={styles.adviceActions}>
+             <TouchableOpacity
+               style={[styles.adviceBtn, { backgroundColor: theme.primaryLight }]}
+               onPress={() => {
+                 if (!dailyAdvice) return;
+                 setNoteText((prev) =>
+                   prev
+                     ? prev + '\n\nСовет дня: ' + dailyAdvice.text
+                     : 'Совет дня: ' + dailyAdvice.text
+                 );
+               }}
+             >
+               <Text style={[styles.adviceBtnText, { color: theme.primary }]}>
+                 Вставить в заметку
+               </Text>
+             </TouchableOpacity>
+
+             <TouchableOpacity
+               style={[styles.adviceBtn, { backgroundColor: theme.primary }]}
+               onPress={() => {
+                 if (!dailyAdvice) return;
+                 navigation.navigate('Заметки', {
+                   sharedAdvice: dailyAdvice,
+                 });
+               }}
+             >
+               <Text style={[styles.adviceBtnText, { color: '#FFFFFF' }]}>
+                 Передать в Заметки →
+               </Text>
+             </TouchableOpacity>
+           </View>
+         </>
+       )}
+     </View>
         {/* Сетка эмоций 3x2 */}
         <View style={styles.emotionsGrid}>
           {EMOTIONS.map((item) => {
@@ -164,7 +247,7 @@ export default function HomeScreen({ route, navigation }) {
             );
           })}
         </View>
-
+        </View>
         {/* Блок "Заметка дня" + плюсик для фото */}
         <View style={[styles.noteBox, { backgroundColor: theme.card }]}>
           <View style={styles.noteBoxHeader}>
@@ -238,7 +321,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     gap: 8,
   },
-  dateInput: { flex: 1, fontSize: 15 },
+  dateInput: { flex: 1, fontSize: 15,
+  outlineStyle: 'none' },
   emotionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -291,11 +375,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  textArea: {
-    minHeight: 80,
-    fontSize: 15,
-    textAlignVertical: 'top',
-  },
+ textArea: {
+  minHeight: 80,
+  fontSize: 15,
+  textAlignVertical: 'top',
+  outlineStyle: 'none',
+},
   photoPreviewContainer: {
     marginTop: 12,
     position: 'relative',
@@ -320,7 +405,31 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  saveBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  saveBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },  adviceCard: {
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 16,
+    borderWidth: 1,
+  },
+  adviceHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  adviceTitle: { fontSize: 14, fontWeight: '700' },
+  adviceText: { fontSize: 14, fontStyle: 'italic', lineHeight: 20, marginBottom: 12 },
+  adviceActions: { flexDirection: 'row', gap: 8 },
+  adviceBtn: {
+    flex: 1,
+    height: 36,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+  },
+  adviceBtnText: { fontSize: 12, fontWeight: '700' },
+
 });
 
 

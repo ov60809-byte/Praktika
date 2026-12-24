@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useApp } from '../../../store/AppContext';
+import { useTheme } from '../../../store/useUserStore';
 
 export default function AppInput({
   label,
@@ -16,7 +16,7 @@ export default function AppInput({
   numberOfLines = 1,
   ...restProps
 }) {
-  const { theme } = useApp();
+  const { theme } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
   const [secureTextEntry, setSecureTextEntry] = useState(isPassword);
 
@@ -90,15 +90,8 @@ export default function AppInput({
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    marginBottom: 12,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: '600',
-    marginBottom: 6,
-    marginLeft: 4,
-  },
+  wrapper: { marginBottom: 12 },
+  label: { fontSize: 12, fontWeight: '600', marginBottom: 6, marginLeft: 4 },
   inputContainer: {
     flexDirection: 'row',
     borderRadius: 12,
@@ -106,20 +99,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     gap: 8,
   },
-  leftIcon: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  input: {
-    flex: 1,
-    fontSize: 15,
-  },
-  eyeBtn: {
-    padding: 4,
-  },
-  errorText: {
-    fontSize: 12,
-    marginTop: 4,
-    marginLeft: 4,
-  },
+  leftIcon: { justifyContent: 'center', alignItems: 'center' },
+  input: { flex: 1, fontSize: 15, outlineStyle: 'none' },
+  eyeBtn: { padding: 4 },
+  errorText: { fontSize: 12, marginTop: 4, marginLeft: 4 },
 });

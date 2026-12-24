@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { useTheme } from '../store/useUserStore';
+import { useNotesStore } from '../store/useNotesStore';
 import {
   View,
   Text,
@@ -17,15 +19,11 @@ import AppBottomSheet from '../src/components/ui/AppBottomSheet';
 import AppInput from '../src/components/ui/AppInput';
 import AppButton from '../src/components/ui/AppButton';
 
-export default function NotesScreen({ navigation }) {
-  const {
-    theme,
-    notes,
-    isOffline,
-    setIsOffline,
-    isLoadingNotes,
-    retryConnection,
-  } = useApp();
+export default function NotesScreen({route, navigation }) {
+  const { theme } = useTheme();
+const { notes, isOffline, setIsOffline, isLoadingNotes, retryConnection } = useNotesStore();
+const sharedAdvice = route?.params?.sharedAdvice || null;
+
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filterVisible, setFilterVisible] = useState(false);
@@ -124,7 +122,33 @@ export default function NotesScreen({ navigation }) {
           </TouchableOpacity>
         </View>
       </View>
-
+      {sharedAdvice && (
+        <View
+          style={{
+            marginHorizontal: 16,
+            marginBottom: 12,
+            padding: 12,
+            borderRadius: 12,
+            backgroundColor: theme.primaryLight,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: theme.primary }}>
+              Получено с Главной (API #{sharedAdvice.id}):
+            </Text>
+            <Text style={{ fontSize: 13, color: theme.text, marginTop: 2 }}>
+              {sharedAdvice.text}
+            </Text>
+          </View>
+          <TouchableOpacity onPress={() => navigation.setParams({ sharedAdvice: undefined })}>
+            <Ionicons name="close-circle" size={20} color={theme.primary} />
+          </TouchableOpacity>
+        </View>
+      )}
       {notes.length > 0 && (
         <View style={styles.searchContainer}>
           <AppInput

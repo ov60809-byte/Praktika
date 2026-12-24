@@ -1,24 +1,16 @@
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { AppProvider, useApp } from './store/AppContext';
+import { useUserStore } from './store/useUserStore';
 import AppNavigator from './navigation/AppNavigator';
 
-const RootContent = () => {
-  const { isDark } = useApp();
+export default function App() {
+  const isDark = useUserStore((state) => state.isDark);
+
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <AppNavigator />
     </>
   );
-};
-
-export default function App() {
-  return (
-    <AppProvider>
-      <RootContent />
-    </AppProvider>
-  );
 }
-
 

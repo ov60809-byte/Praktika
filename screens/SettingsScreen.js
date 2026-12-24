@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useUserStore, useTheme } from '../store/useUserStore';
 import {
   View,
   Text,
@@ -15,16 +16,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../store/AppContext';
 
 export default function SettingsScreen() {
-  const {
-    theme,
-    user,
-    isDark,
-    toggleTheme,
-    reminders,
-    setReminders,
-    updateUserName,
-    logoutUser,
-  } = useApp();
+ const { theme, isDark } = useTheme();
+const { user, toggleTheme, reminders, setReminders, updateUserName, logoutUser } = useUserStore();
 
   // Модалка смены ника
   const [nameModalVisible, setNameModalVisible] = useState(false);
@@ -56,7 +49,7 @@ export default function SettingsScreen() {
           }}
         >
           <Image
-            source={require('C:/Users/Oper10/Desktop/Praktika-main/assets/images/avatar.jpeg')}
+            source={require('../assets/images/avatar.jpeg')}
             style={styles.avatar}
           />
           <View style={{ flex: 1 }}>

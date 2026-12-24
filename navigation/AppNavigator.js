@@ -3,7 +3,7 @@ import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
-import { useApp } from '../store/AppContext';
+import { useUserStore, useTheme } from '../store/useUserStore';
 
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
@@ -16,19 +16,8 @@ import SettingsScreen from '../screens/SettingsScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const FALLBACK_THEME = {
-  background: '#FEF8FF',
-  card: '#FFFFFF',
-  text: '#1E293B',
-  border: '#E2E8F0',
-  primary: '#A778D3',
-  tabBar: '#FFFFFF',
-  textMuted: '#BABABA',
-};
-
 function MainTabs() {
-  const appState = useApp() || {};
-  const theme = appState.theme || FALLBACK_THEME;
+  const { theme } = useTheme();
 
   return (
     <Tab.Navigator
@@ -71,10 +60,8 @@ function MainTabs() {
 }
 
 export default function AppNavigator() {
-  const appState = useApp() || {};
-  const user = appState.user;
-  const isDark = appState.isDark || false;
-  const theme = appState.theme || FALLBACK_THEME;
+  const user = useUserStore((state) => state.user);
+  const { theme, isDark } = useTheme();
 
   const navTheme = {
     ...DefaultTheme,
@@ -112,6 +99,7 @@ export default function AppNavigator() {
     </NavigationContainer>
   );
 }
+
 
 
 

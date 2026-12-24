@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useUserStore, useTheme } from '../store/useUserStore';
 import {
   View,
   Text,
@@ -13,7 +14,8 @@ import AppInput from '../src/components/ui/AppInput';
 import AppModal from '../src/components/ui/AppModal';
 
 export default function LoginScreen({ navigation }) {
-  const { theme, loginUser } = useApp();
+  const { theme } = useTheme();
+const loginUser = useUserStore((state) => state.loginUser);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,17 +27,20 @@ export default function LoginScreen({ navigation }) {
   const [resetEmail, setResetEmail] = useState('');
   const [resetSent, setResetSent] = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !password.trim() || !email.includes('@')) {
       setError('Неверный логин или пароль');
       return;
     }
     setError('');
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
+      await loginUser(email.trim(), password);
+    } catch (e) {
+      setError(e.message || 'Ошибка входа');
+    } finally {
       setIsSubmitting(false);
-      loginUser(email.trim());
-    }, 500);
+    }
   };
 
   const handleResetPassword = () => {

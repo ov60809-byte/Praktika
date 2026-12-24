@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useTheme } from '../store/useUserStore';
+import { useNotesStore } from '../store/useNotesStore';
 import {
   View,
   Text,
@@ -79,7 +81,9 @@ const parseDateParts = (dateStr) => {
 };
 
 export default function AnalyticsScreen() {
-  const { theme, notes } = useApp();
+ const { theme } = useTheme();
+const notes = useNotesStore((state) => state.notes);
+
 
   const [period, setPeriod] = useState('month'); // 'month' | 'year'
   const [selectedMonth, setSelectedMonth] = useState(12);
